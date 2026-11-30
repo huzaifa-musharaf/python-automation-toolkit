@@ -26,6 +26,7 @@ pip install -r requirements.txt
 | `scripts/file_organizer.py` | Sorts a folder's files into subfolders by extension (`pdf/`, `jpg/`, …), with a `--dry-run` preview mode and collision-safe renaming. |
 | `scripts/excel_report.py` | Builds an `.xlsx` report from a CSV: the raw data plus a Summary sheet with count, total, average, min and max per category. |
 | `scripts/duplicate_finder.py` | Finds files with identical contents in a folder (size first, then SHA-256 hash) and can delete the extra copies, keeping one of each. |
+| `scripts/log_analyzer.py` | Summarises a plain-text log file: counts entries per level (ERROR, WARNING, INFO, DEBUG) and lists the most frequent messages, with an optional level filter. |
 
 ## Quick examples
 
@@ -74,6 +75,13 @@ python scripts/duplicate_finder.py ~/Downloads --min-size 1024
 python scripts/duplicate_finder.py ~/Downloads --delete
 ```
 
+Summarise a log file — how many entries per level, and the errors that show up most:
+
+```bash
+python scripts/log_analyzer.py app.log
+python scripts/log_analyzer.py app.log --level ERROR --top 10 -o summary.txt
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -97,7 +105,10 @@ overwritten — and the duplicate finding logic (`find_duplicates`,
 `hash_file`, `group_by_size`, `delete_duplicates`) in
 `tests/test_duplicate_finder.py` — including same-size files with different
 content not being flagged, hidden files being skipped, and deleting keeping
-the first copy.
+the first copy — and the log analysing logic (`parse_line`,
+`analyse_lines`, `top_messages`, `format_summary`) in
+`tests/test_log_analyzer.py` — including level detection, the level
+filter, repeated-message counting, and writing the summary to a file.
 
 ## License
 
