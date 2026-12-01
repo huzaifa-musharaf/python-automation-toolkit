@@ -27,6 +27,7 @@ pip install -r requirements.txt
 | `scripts/excel_report.py` | Builds an `.xlsx` report from a CSV: the raw data plus a Summary sheet with count, total, average, min and max per category. |
 | `scripts/duplicate_finder.py` | Finds files with identical contents in a folder (size first, then SHA-256 hash) and can delete the extra copies, keeping one of each. |
 | `scripts/log_analyzer.py` | Summarises a plain-text log file: counts entries per level (ERROR, WARNING, INFO, DEBUG) and lists the most frequent messages, with an optional level filter. |
+| `scripts/bulk_rename.py` | Renames many files in a folder at once (find/replace, prefix, suffix, running numbers), with a `--dry-run` preview and collision-safe skipping. |
 
 ## Quick examples
 
@@ -82,6 +83,14 @@ python scripts/log_analyzer.py app.log
 python scripts/log_analyzer.py app.log --level ERROR --top 10 -o summary.txt
 ```
 
+Rename a batch of photos — preview first, then do it for real:
+
+```bash
+python scripts/bulk_rename.py ~/Photos --find IMG_ --replace photo_ --dry-run
+python scripts/bulk_rename.py ~/Photos --find IMG_ --replace photo_
+python scripts/bulk_rename.py ~/Scans --prefix holiday- --number 1
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -108,7 +117,11 @@ content not being flagged, hidden files being skipped, and deleting keeping
 the first copy — and the log analysing logic (`parse_line`,
 `analyse_lines`, `top_messages`, `format_summary`) in
 `tests/test_log_analyzer.py` — including level detection, the level
-filter, repeated-message counting, and writing the summary to a file.
+filter, repeated-message counting, and writing the summary to a file —
+and the bulk renaming logic (`build_new_name`, `plan_renames`,
+`apply_renames`) in `tests/test_bulk_rename.py` — including find/replace
+and numbering, unchanged files and existing targets being skipped, and
+the `--dry-run` preview changing nothing.
 
 ## License
 
