@@ -28,6 +28,7 @@ pip install -r requirements.txt
 | `scripts/duplicate_finder.py` | Finds files with identical contents in a folder (size first, then SHA-256 hash) and can delete the extra copies, keeping one of each. |
 | `scripts/log_analyzer.py` | Summarises a plain-text log file: counts entries per level (ERROR, WARNING, INFO, DEBUG) and lists the most frequent messages, with an optional level filter. |
 | `scripts/bulk_rename.py` | Renames many files in a folder at once (find/replace, prefix, suffix, running numbers), with a `--dry-run` preview and collision-safe skipping. |
+| `scripts/csv_column_stats.py` | Prints quick summary stats for each column of a CSV: count, min, max and mean for numeric columns, and a non-empty count for text columns, with an optional `--output` summary CSV. |
 
 ## Quick examples
 
@@ -91,6 +92,13 @@ python scripts/bulk_rename.py ~/Photos --find IMG_ --replace photo_
 python scripts/bulk_rename.py ~/Scans --prefix holiday- --number 1
 ```
 
+Get a quick feel for a CSV — which columns are numbers, and their range and average:
+
+```bash
+python scripts/csv_column_stats.py sales.csv
+python scripts/csv_column_stats.py sales.csv --columns amount,quantity -o stats.csv
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -121,7 +129,11 @@ filter, repeated-message counting, and writing the summary to a file —
 and the bulk renaming logic (`build_new_name`, `plan_renames`,
 `apply_renames`) in `tests/test_bulk_rename.py` — including find/replace
 and numbering, unchanged files and existing targets being skipped, and
-the `--dry-run` preview changing nothing.
+the `--dry-run` preview changing nothing — and the column stats logic
+(`parse_number`, `column_stats`, `format_summary`) in
+`tests/test_csv_column_stats.py` — including numeric min/max/mean,
+empty cells being ignored, mixed columns reported as text, and the
+`--columns` filter and `--output` CSV through `main`.
 
 ## License
 
