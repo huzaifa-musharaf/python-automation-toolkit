@@ -22,6 +22,7 @@ pip install -r requirements.txt
 | `scripts/csv_cleaner.py` | Trims whitespace, normalises headers to snake_case, drops empty rows and removes duplicates from a CSV. |
 | `scripts/csv_merge.py` | Merges several CSV files with the same headers into one, with an optional `source_file` column recording where each row came from. |
 | `scripts/json_to_csv.py` | Converts a JSON file holding a list of objects into a CSV, flattening nested objects into dot-separated columns. |
+| `scripts/csv_to_json.py` | Converts a CSV file into a JSON list of objects, with an optional `--numbers` flag to write numeric-looking values as numbers and `--key` to wrap the list under one key. |
 | `scripts/api_to_csv.py` | Fetches JSON from a REST API, flattens nested objects and writes a CSV. Handles list responses and object responses with a data key. |
 | `scripts/file_organizer.py` | Sorts a folder's files into subfolders by extension (`pdf/`, `jpg/`, …), with a `--dry-run` preview mode and collision-safe renaming. |
 | `scripts/excel_report.py` | Builds an `.xlsx` report from a CSV: the raw data plus a Summary sheet with count, total, average, min and max per category. |
@@ -29,6 +30,7 @@ pip install -r requirements.txt
 | `scripts/log_analyzer.py` | Summarises a plain-text log file: counts entries per level (ERROR, WARNING, INFO, DEBUG) and lists the most frequent messages, with an optional level filter. |
 | `scripts/bulk_rename.py` | Renames many files in a folder at once (find/replace, prefix, suffix, running numbers), with a `--dry-run` preview and collision-safe skipping. |
 | `scripts/csv_column_stats.py` | Prints quick summary stats for each column of a CSV: count, min, max and mean for numeric columns, and a non-empty count for text columns, with an optional `--output` summary CSV. |
+| `scripts/csv_split.py` | Splits a large CSV into smaller files of N rows each, repeating the header row in every part so each part is a valid CSV on its own. |
 
 ## Quick examples
 
@@ -55,6 +57,13 @@ Turn a JSON export into a spreadsheet, including one wrapped in a `data` key:
 ```bash
 python scripts/json_to_csv.py products.json -o products.csv
 python scripts/json_to_csv.py response.json -o rows.csv --key data
+```
+
+Turn a spreadsheet back into JSON, with numbers as numbers and the list wrapped under a `data` key:
+
+```bash
+python scripts/csv_to_json.py products.csv -o products.json --numbers
+python scripts/csv_to_json.py sales.csv --numbers --key data -o sales.json
 ```
 
 Preview how a folder would be organised, then do it for real:
@@ -99,6 +108,13 @@ python scripts/csv_column_stats.py sales.csv
 python scripts/csv_column_stats.py sales.csv --columns amount,quantity -o stats.csv
 ```
 
+Split a large CSV into smaller files of 500 rows each (header repeated in every part):
+
+```bash
+python scripts/csv_split.py big_export.csv --rows-per-file 500
+python scripts/csv_split.py big_export.csv --rows-per-file 500 --output-prefix chunk --start-at 10
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -114,7 +130,11 @@ in `tests/test_csv_merge.py` — including the `source_file` column and the
 error on mismatched headers — the JSON conversion logic
 (`flatten_record`, `records_to_table`, `load_records`) in
 `tests/test_json_to_csv.py` — including nested objects, the `--key`
-wrapper, and the errors on bad input — and the file organising logic
+wrapper, and the errors on bad input — and the CSV conversion logic
+(`convert_value`, `rows_to_records`, `load_rows`) in
+`tests/test_csv_to_json.py` — including numbers written as numbers,
+leading-zero codes left as strings, the `--key` wrapper, printing to
+stdout, and the errors on a missing file and a header-only file — and the file organising logic
 (`organise`, `target_folder_name`, `unique_destination`) in
 `tests/test_file_organizer.py` — including the `--dry-run` preview, hidden
 files being left alone, and name collisions being renamed instead of
@@ -133,7 +153,12 @@ the `--dry-run` preview changing nothing — and the column stats logic
 (`parse_number`, `column_stats`, `format_summary`) in
 `tests/test_csv_column_stats.py` — including numeric min/max/mean,
 empty cells being ignored, mixed columns reported as text, and the
-`--columns` filter and `--output` CSV through `main`.
+`--columns` filter and `--output` CSV through `main` — and the CSV
+splitting logic (`split_rows`, `part_filename`, `write_part`) in
+`tests/test_csv_split.py` — including uneven splits, the header being
+repeated in every part, the `--output-prefix` and `--start-at`
+options, and the errors on a missing file, a zero row count and a
+file without a header.
 
 ## License
 
