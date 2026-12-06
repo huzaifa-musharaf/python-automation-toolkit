@@ -31,6 +31,7 @@ pip install -r requirements.txt
 | `scripts/bulk_rename.py` | Renames many files in a folder at once (find/replace, prefix, suffix, running numbers), with a `--dry-run` preview and collision-safe skipping. |
 | `scripts/csv_column_stats.py` | Prints quick summary stats for each column of a CSV: count, min, max and mean for numeric columns, and a non-empty count for text columns, with an optional `--output` summary CSV. |
 | `scripts/csv_split.py` | Splits a large CSV into smaller files of N rows each, repeating the header row in every part so each part is a valid CSV on its own. |
+| `scripts/find_large_files.py` | Lists the largest files in a folder (including subfolders), with a `--top` limit, a `--min-size` filter and an `--extensions` filter, so you can see what is using disk space. |
 
 ## Quick examples
 
@@ -115,6 +116,13 @@ python scripts/csv_split.py big_export.csv --rows-per-file 500
 python scripts/csv_split.py big_export.csv --rows-per-file 500 --output-prefix chunk --start-at 10
 ```
 
+Find what is using the disk space in a folder — the 10 largest files, or only files over 10 MB:
+
+```bash
+python scripts/find_large_files.py ~/Downloads
+python scripts/find_large_files.py ~/Downloads --top 20 --min-size 10MB --extensions .mp4,.zip
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -158,7 +166,11 @@ splitting logic (`split_rows`, `part_filename`, `write_part`) in
 `tests/test_csv_split.py` — including uneven splits, the header being
 repeated in every part, the `--output-prefix` and `--start-at`
 options, and the errors on a missing file, a zero row count and a
-file without a header.
+file without a header — and the large-file finding logic
+(`parse_size`, `format_size`, `largest_files`, `format_report`) in
+`tests/test_find_large_files.py` — including size suffixes, the
+`--top` limit, the `--min-size` and `--extensions` filters, and
+subfolders being scanned.
 
 ## License
 
