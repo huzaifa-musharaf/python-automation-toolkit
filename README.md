@@ -32,6 +32,7 @@ pip install -r requirements.txt
 | `scripts/csv_column_stats.py` | Prints quick summary stats for each column of a CSV: count, min, max and mean for numeric columns, and a non-empty count for text columns, with an optional `--output` summary CSV. |
 | `scripts/csv_split.py` | Splits a large CSV into smaller files of N rows each, repeating the header row in every part so each part is a valid CSV on its own. |
 | `scripts/find_large_files.py` | Lists the largest files in a folder (including subfolders), with a `--top` limit, a `--min-size` filter and an `--extensions` filter, so you can see what is using disk space. |
+| `scripts/csv_dedupe.py` | Removes duplicate rows from a CSV, either whole-row duplicates or duplicates on one column (`--column email`), keeping the first or last copy and with an optional case-insensitive match. |
 
 ## Quick examples
 
@@ -123,6 +124,13 @@ python scripts/find_large_files.py ~/Downloads
 python scripts/find_large_files.py ~/Downloads --top 20 --min-size 10MB --extensions .mp4,.zip
 ```
 
+Remove duplicate rows from a CSV — one copy of each email, keeping the last (corrected) row, or just preview how many would go:
+
+```bash
+python scripts/csv_dedupe.py signups.csv -o unique.csv --column email --keep last
+python scripts/csv_dedupe.py signups.csv --column email --dry-run
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -170,7 +178,11 @@ file without a header — and the large-file finding logic
 (`parse_size`, `format_size`, `largest_files`, `format_report`) in
 `tests/test_find_large_files.py` — including size suffixes, the
 `--top` limit, the `--min-size` and `--extensions` filters, and
-subfolders being scanned.
+subfolders being scanned — and the CSV deduping logic (`row_key`,
+`dedupe_rows`, `read_csv`) in `tests/test_csv_dedupe.py` — including
+whole-row and single-column dedupe, keeping the first or last copy,
+case-insensitive matching, and the `--dry-run` preview and unknown-column
+error through `main`.
 
 ## License
 
