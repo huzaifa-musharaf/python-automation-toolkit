@@ -33,6 +33,7 @@ pip install -r requirements.txt
 | `scripts/csv_split.py` | Splits a large CSV into smaller files of N rows each, repeating the header row in every part so each part is a valid CSV on its own. |
 | `scripts/find_large_files.py` | Lists the largest files in a folder (including subfolders), with a `--top` limit, a `--min-size` filter and an `--extensions` filter, so you can see what is using disk space. |
 | `scripts/csv_dedupe.py` | Removes duplicate rows from a CSV, either whole-row duplicates or duplicates on one column (`--column email`), keeping the first or last copy and with an optional case-insensitive match. |
+| `scripts/text_stats.py` | Summarises a plain-text file: line, word and character counts, blank lines, average words per line and the most common words, with a `--min-length` filter and an optional `--output` file. |
 
 ## Quick examples
 
@@ -131,6 +132,13 @@ python scripts/csv_dedupe.py signups.csv -o unique.csv --column email --keep las
 python scripts/csv_dedupe.py signups.csv --column email --dry-run
 ```
 
+Get a quick summary of a text file — counts plus the words that show up most, skipping short words:
+
+```bash
+python scripts/text_stats.py notes.txt
+python scripts/text_stats.py report.txt --top 20 --min-length 4 -o summary.txt
+```
+
 Every script supports `--help` for full options.
 
 ## Tests
@@ -182,7 +190,11 @@ subfolders being scanned — and the CSV deduping logic (`row_key`,
 `dedupe_rows`, `read_csv`) in `tests/test_csv_dedupe.py` — including
 whole-row and single-column dedupe, keeping the first or last copy,
 case-insensitive matching, and the `--dry-run` preview and unknown-column
-error through `main`.
+error through `main` — and the text stats logic (`count_words`,
+`analyse_text`, `top_words`, `format_summary`) in
+`tests/test_text_stats.py` — including blank-line counting, most-common
+words with ties broken alphabetically, the `--min-length` filter, and
+the `--output` file and missing-file error through `main`.
 
 ## License
 
